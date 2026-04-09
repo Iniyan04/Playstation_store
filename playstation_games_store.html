@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS PlayStation Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ps-blue: #003791;
+    --ps-blue-light: #0070d1;
+    --ps-blue-glow: #00a8ff;
+    --ps-white: #f0f4ff;
+    --ps-dark: #080c14;
+    --ps-dark2: #0d1220;
+    --ps-dark3: #111827;
+    --ps-card: #131b2e;
+    --ps-border: rgba(0,160,255,0.15);
+    --ps-accent: #00d4ff;
+    --ps-gold: #ffd700;
+    --ps-hot: #ff3b5c;
+    --neon: 0 0 10px rgba(0,212,255,0.5), 0 0 30px rgba(0,212,255,0.2);
+    --neon-hot: 0 0 10px rgba(255,59,92,0.5), 0 0 30px rgba(255,59,92,0.2);
+  }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--ps-dark);
+    color: var(--ps-white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,20,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--ps-border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    color: var(--ps-accent);
+    text-shadow: var(--neon);
+  }
+  .nav-logo span { color: var(--ps-white); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: rgba(240,244,255,0.7);
+    font-size: 0.95rem; font-weight: 500; letter-spacing: 1px;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ps-accent); }
+  .nav-actions { display: flex; align-items: center; gap: 1rem; }
+  .nav-search {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--ps-border);
+    border-radius: 8px; padding: 0.4rem 1rem;
+    color: var(--ps-white); font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem; width: 200px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .nav-search:focus { border-color: var(--ps-accent); box-shadow: var(--neon); }
+  .nav-cart {
+    background: var(--ps-blue-light); border: none; border-radius: 8px;
+    padding: 0.5rem 1.2rem; color: white; font-family: 'Rajdhani', sans-serif;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex;
+    align-items: center; gap: 0.5rem; transition: background 0.2s, box-shadow 0.2s;
+    letter-spacing: 1px;
+  }
+  .nav-cart:hover { background: var(--ps-blue-glow); box-shadow: var(--neon); }
+  .cart-badge {
+    background: var(--ps-hot); border-radius: 50%; width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative; min-height: 520px;
+    display: flex; align-items: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #080c14 0%, #0a1628 50%, #060a12 100%);
+    padding: 4rem 2rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,160,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,160,255,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 60px 60px; }
+  }
+  .hero-glow {
+    position: absolute; top: -100px; right: -100px;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,112,209,0.15) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  .hero-glow2 {
+    position: absolute; bottom: -150px; left: -100px;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    animation: pulse 6s ease-in-out infinite 2s;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.05); }
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 600px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 20px; padding: 0.3rem 1rem;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--ps-accent); margin-bottom: 1.5rem;
+  }
+  .hero-badge::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ps-accent); box-shadow: var(--neon);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 3.5rem; font-weight: 900; line-height: 1.1;
+    letter-spacing: 2px; margin-bottom: 1.2rem;
+  }
+  .hero h1 .line2 {
+    color: var(--ps-accent); text-shadow: var(--neon);
+    display: block;
+  }
+  .hero p {
+    font-size: 1.15rem; color: rgba(240,244,255,0.65); line-height: 1.7;
+    max-width: 480px; margin-bottom: 2rem; font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--ps-blue-light); border: none; color: white;
+    padding: 0.85rem 2rem; border-radius: 8px; font-family: 'Orbitron', monospace;
+    font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase;
+  }
+  .btn-primary:hover { background: var(--ps-blue-glow); box-shadow: var(--neon); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; border: 1px solid rgba(240,244,255,0.3); color: var(--ps-white);
+    padding: 0.85rem 2rem; border-radius: 8px; font-family: 'Orbitron', monospace;
+    font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase;
+  }
+  .btn-secondary:hover { border-color: var(--ps-accent); color: var(--ps-accent); }
+  .hero-stats {
+    position: absolute; bottom: 2rem; right: 2rem; z-index: 2;
+    display: flex; gap: 2rem;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 900;
+    color: var(--ps-accent); line-height: 1;
+  }
+  .stat-label { font-size: 0.75rem; color: rgba(240,244,255,0.5); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* FEATURED GAME CARD IN HERO */
+  .hero-featured {
+    position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
+    z-index: 3; display: flex; gap: 1.5rem;
+  }
+  .feat-card {
+    width: 160px; background: var(--ps-card);
+    border: 1px solid var(--ps-border); border-radius: 12px;
+    overflow: hidden; transition: transform 0.3s;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  }
+  .feat-card:hover { transform: translateY(-8px) rotate(-2deg); }
+  .feat-card:nth-child(2) { transform: translateY(20px); }
+  .feat-card:nth-child(2):hover { transform: translateY(12px) rotate(2deg); }
+  .feat-card-img { height: 200px; position: relative; overflow: hidden; }
+  .feat-card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .feat-card-body { padding: 0.75rem; }
+  .feat-card-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--ps-white); }
+  .feat-card-price { font-size: 0.9rem; font-weight: 700; color: var(--ps-accent); }
+
+  /* CATEGORIES */
+  .section { padding: 3.5rem 2rem; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .section-title span { color: var(--ps-accent); }
+  .see-all {
+    font-size: 0.85rem; color: var(--ps-accent); text-decoration: none;
+    letter-spacing: 1px; text-transform: uppercase; font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .see-all:hover { opacity: 0.7; }
+
+  /* FILTERS */
+  .filters { display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .filter-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--ps-border);
+    color: rgba(240,244,255,0.7);
+    padding: 0.4rem 1.2rem; border-radius: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(0,160,255,0.15);
+    border-color: var(--ps-accent); color: var(--ps-accent);
+  }
+
+  /* GAME GRID */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .game-card {
+    background: var(--ps-card);
+    border: 1px solid var(--ps-border);
+    border-radius: 14px; overflow: hidden;
+    transition: all 0.3s; cursor: pointer;
+    position: relative;
+  }
+  .game-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,212,255,0.4);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0,160,255,0.1);
+  }
+  .game-card-img {
+    height: 280px; position: relative; overflow: hidden; background: #0a0f1e;
+  }
+  .game-card-img img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.4s; display: block;
+  }
+  .game-card:hover .game-card-img img { transform: scale(1.06); }
+  .game-badge {
+    position: absolute; top: 0.75rem; left: 0.75rem;
+    padding: 0.25rem 0.6rem; border-radius: 6px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .badge-new { background: var(--ps-blue-light); color: white; }
+  .badge-hot { background: var(--ps-hot); color: white; box-shadow: var(--neon-hot); }
+  .badge-sale { background: var(--ps-gold); color: #1a1200; }
+  .badge-ps5 { background: rgba(0,55,145,0.9); color: white; border: 1px solid rgba(0,160,255,0.4); }
+  .wishlist-btn {
+    position: absolute; top: 0.75rem; right: 0.75rem;
+    background: rgba(8,12,20,0.8); border: 1px solid var(--ps-border);
+    border-radius: 8px; width: 34px; height: 34px; display: flex;
+    align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.2s; color: rgba(240,244,255,0.5); font-size: 16px;
+  }
+  .wishlist-btn:hover { color: var(--ps-hot); border-color: var(--ps-hot); box-shadow: var(--neon-hot); }
+  .quick-add {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,112,209,0.95); padding: 0.75rem;
+    text-align: center; font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 1px; text-transform: uppercase;
+    transform: translateY(100%); transition: transform 0.25s;
+  }
+  .game-card:hover .quick-add { transform: translateY(0); }
+  .game-card-body { padding: 1rem 1rem 1.2rem; }
+  .game-meta { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .game-platform {
+    font-size: 0.7rem; color: var(--ps-accent); font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .game-genre {
+    font-size: 0.7rem; color: rgba(240,244,255,0.4); letter-spacing: 0.5px;
+  }
+  .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(240,244,255,0.2); }
+  .game-title {
+    font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;
+    color: var(--ps-white); line-height: 1.3;
+  }
+  .game-rating { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; }
+  .stars { color: var(--ps-gold); font-size: 0.75rem; letter-spacing: 1px; }
+  .rating-count { font-size: 0.75rem; color: rgba(240,244,255,0.4); }
+  .game-price { display: flex; align-items: center; gap: 0.75rem; }
+  .price-current {
+    font-family: 'Orbitron', monospace; font-size: 1.15rem; font-weight: 700; color: var(--ps-white);
+  }
+  .price-original {
+    font-size: 0.85rem; color: rgba(240,244,255,0.35); text-decoration: line-through;
+  }
+  .price-save {
+    background: rgba(255,59,92,0.15); color: var(--ps-hot);
+    border: 1px solid rgba(255,59,92,0.3);
+    font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  /* BANNER */
+  .promo-banner {
+    margin: 0 2rem 3rem;
+    background: linear-gradient(120deg, #001f5c 0%, #003791 40%, #005bb5 100%);
+    border-radius: 16px; padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(0,160,255,0.2);
+  }
+  .promo-banner::before {
+    content: '';
+    position: absolute; top: -50%; right: -5%;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.15) 0%, transparent 60%);
+  }
+  .promo-tag {
+    background: var(--ps-hot); color: white;
+    font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 2px; padding: 0.3rem 0.8rem; border-radius: 4px;
+    display: inline-block; margin-bottom: 0.75rem; text-transform: uppercase;
+  }
+  .promo-title {
+    font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 900;
+    line-height: 1.2; margin-bottom: 0.5rem;
+  }
+  .promo-sub { color: rgba(240,244,255,0.7); font-size: 1rem; max-width: 350px; }
+  .promo-expires {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-top: 1rem; font-size: 0.85rem; color: rgba(240,244,255,0.6);
+  }
+  .countdown { display: flex; gap: 0.75rem; }
+  .count-box {
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px; padding: 0.4rem 0.6rem; text-align: center; min-width: 50px;
+  }
+  .count-num { font-family: 'Orbitron', monospace; font-size: 1.2rem; font-weight: 700; color: var(--ps-accent); }
+  .count-label { font-size: 0.6rem; color: rgba(240,244,255,0.4); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* CATEGORIES GRID */
+  .cat-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem;
+  }
+  .cat-item {
+    background: var(--ps-card); border: 1px solid var(--ps-border);
+    border-radius: 12px; padding: 1.5rem 1rem;
+    text-align: center; cursor: pointer; transition: all 0.25s;
+  }
+  .cat-item:hover {
+    border-color: var(--ps-accent); background: rgba(0,160,255,0.08);
+    transform: translateY(-3px);
+  }
+  .cat-icon {
+    font-size: 2rem; margin-bottom: 0.6rem; display: block;
+    filter: grayscale(0.3);
+  }
+  .cat-name { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .cat-count { font-size: 0.7rem; color: rgba(240,244,255,0.4); margin-top: 0.2rem; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ps-dark2); border-top: 1px solid var(--ps-border);
+    padding: 3rem 2rem 1.5rem;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 2rem;
+  }
+  .footer-brand .nav-logo { font-size: 1.2rem; margin-bottom: 1rem; display: block; }
+  .footer-desc { color: rgba(240,244,255,0.4); font-size: 0.9rem; line-height: 1.7; max-width: 280px; }
+  .footer-col h4 {
+    font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--ps-accent); margin-bottom: 1rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.6rem; }
+  .footer-col a { color: rgba(240,244,255,0.5); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--ps-white); }
+  .footer-bottom {
+    border-top: 1px solid var(--ps-border); padding-top: 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.8rem; color: rgba(240,244,255,0.3);
+  }
+  .ps-icons { display: flex; gap: 0.4rem; }
+  .ps-icon {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--ps-border);
+    border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.75rem;
+    color: rgba(240,244,255,0.5); font-weight: 600;
+  }
+
+  /* BESTSELLER STRIPE */
+  .bestseller-label {
+    background: linear-gradient(90deg, rgba(0,212,255,0.15), rgba(0,112,209,0.15));
+    border-top: 1px solid rgba(0,212,255,0.2);
+    border-bottom: 1px solid rgba(0,212,255,0.2);
+    padding: 0.6rem 2rem; overflow: hidden;
+    white-space: nowrap; position: relative;
+  }
+  .ticker {
+    display: inline-flex; gap: 4rem;
+    animation: ticker 30s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Orbitron', monospace; font-size: 0.7rem; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(0,212,255,0.7);
+  }
+  .ticker-item::before { content: '★ '; color: var(--ps-gold); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">NEX<span>US</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Store</a></li>
+    <li><a href="#">PS5 Games</a></li>
+    <li><a href="#">PS4 Games</a></li>
+    <li><a href="#">Deals</a></li>
+    <li><a href="#">Pre-Orders</a></li>
+  </ul>
+  <div class="nav-actions">
+    <input type="text" placeholder="Search games..." class="nav-search">
+    <button class="nav-cart">🛒 Cart <span class="cart-badge">3</span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">New Season Drop</div>
+    <h1>PLAY <span class="line2">BEYOND LIMITS</span></h1>
+    <p>Discover the latest PlayStation exclusives, blockbuster hits, and hidden gems. Over 2,400 titles waiting to be conquered.</p>
+    <div class="hero-btns">
+      <button class="btn-primary">Shop Now</button>
+      <button class="btn-secondary">View Deals</button>
+    </div>
+  </div>
+  <div class="hero-featured">
+    <div class="feat-card">
+      <div class="feat-card-img" style="background: linear-gradient(135deg, #1a0030, #4b0082, #0d0d2b);">
+        <svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs>
+            <radialGradient id="g1" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#9d4edd"/>
+              <stop offset="100%" stop-color="#1a0030"/>
+            </radialGradient>
+          </defs>
+          <rect width="160" height="200" fill="url(#g1)"/>
+          <circle cx="80" cy="90" r="40" fill="none" stroke="#c77dff" stroke-width="2" opacity="0.5"/>
+          <circle cx="80" cy="90" r="25" fill="#7b2ff7" opacity="0.8"/>
+          <text x="50%" y="170" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="10" font-weight="700">ELDEN RING</text>
+          <text x="50%" y="185" text-anchor="middle" fill="#c77dff" font-family="Arial,sans-serif" font-size="8">SHADOW OF THE TREE</text>
+        </svg>
+      </div>
+      <div class="feat-card-body">
+        <div class="feat-card-title">Elden Ring DLC</div>
+        <div class="feat-card-price">$39.99</div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-img" style="background: linear-gradient(135deg, #001a3d, #003870, #00568a);">
+        <svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs>
+            <radialGradient id="g2" cx="50%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#0084d4"/>
+              <stop offset="100%" stop-color="#001229"/>
+            </radialGradient>
+          </defs>
+          <rect width="160" height="200" fill="url(#g2)"/>
+          <polygon points="80,20 120,80 100,80 100,160 60,160 60,80 40,80" fill="#00b4fc" opacity="0.9"/>
+          <text x="50%" y="180" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="9" font-weight="700">HORIZON</text>
+          <text x="50%" y="193" text-anchor="middle" fill="#00b4fc" font-family="Arial,sans-serif" font-size="7">FORBIDDEN WEST</text>
+        </svg>
+      </div>
+      <div class="feat-card-body">
+        <div class="feat-card-title">Horizon Forbidden West</div>
+        <div class="feat-card-price">$49.99</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">2.4K+</div><div class="stat-label">Games</div></div>
+    <div class="stat"><div class="stat-num">4.8★</div><div class="stat-label">Avg Rating</div></div>
+    <div class="stat"><div class="stat-num">1M+</div><div class="stat-label">Players</div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="bestseller-label">
+  <div class="ticker">
+    <span class="ticker-item">Spider-Man 2</span>
+    <span class="ticker-item">God of War Ragnarök</span>
+    <span class="ticker-item">Ghost of Tsushima</span>
+    <span class="ticker-item">Returnal</span>
+    <span class="ticker-item">Demon's Souls</span>
+    <span class="ticker-item">Ratchet & Clank</span>
+    <span class="ticker-item">Horizon Forbidden West</span>
+    <span class="ticker-item">Gran Turismo 7</span>
+    <span class="ticker-item">Spider-Man 2</span>
+    <span class="ticker-item">God of War Ragnarök</span>
+    <span class="ticker-item">Ghost of Tsushima</span>
+    <span class="ticker-item">Returnal</span>
+    <span class="ticker-item">Demon's Souls</span>
+    <span class="ticker-item">Ratchet & Clank</span>
+    <span class="ticker-item">Horizon Forbidden West</span>
+    <span class="ticker-item">Gran Turismo 7</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Browse by <span>Genre</span></h2>
+    <a href="#" class="see-all">All Genres →</a>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-item"><span class="cat-icon">⚔️</span><div class="cat-name">Action RPG</div><div class="cat-count">312 games</div></div>
+    <div class="cat-item"><span class="cat-icon">🔫</span><div class="cat-name">Shooter</div><div class="cat-count">218 games</div></div>
+    <div class="cat-item"><span class="cat-icon">🏎️</span><div class="cat-name">Racing</div><div class="cat-count">94 games</div></div>
+    <div class="cat-item"><span class="cat-icon">⚽</span><div class="cat-name">Sports</div><div class="cat-count">176 games</div></div>
+    <div class="cat-item"><span class="cat-icon">👻</span><div class="cat-name">Horror</div><div class="cat-count">89 games</div></div>
+    <div class="cat-item"><span class="cat-icon">🧩</span><div class="cat-name">Puzzle</div><div class="cat-count">143 games</div></div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<div class="promo-banner">
+  <div style="position:relative;z-index:2">
+    <div class="promo-tag">⚡ Flash Sale</div>
+    <div class="promo-title">MEGA DEALS<br>UP TO 70% OFF</div>
+    <div class="promo-sub">Hundreds of PS4 and PS5 games at incredible prices. Don't miss out.</div>
+    <div class="promo-expires">⏱ Ends in: </div>
+    <div class="countdown" style="margin-top:0.75rem">
+      <div class="count-box"><div class="count-num" id="h">08</div><div class="count-label">hrs</div></div>
+      <div class="count-box"><div class="count-num" id="m">34</div><div class="count-label">min</div></div>
+      <div class="count-box"><div class="count-num" id="s">17</div><div class="count-label">sec</div></div>
+    </div>
+  </div>
+  <button class="btn-primary" style="font-size:0.9rem;padding:1rem 2.5rem;position:relative;z-index:2">Explore Sale</button>
+</div>
+
+<!-- GAMES GRID -->
+<section class="section" style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">Featured <span>Games</span></h2>
+    <a href="#" class="see-all">View All →</a>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active">All</button>
+    <button class="filter-btn">PS5</button>
+    <button class="filter-btn">PS4</button>
+    <button class="filter-btn">Action</button>
+    <button class="filter-btn">RPG</button>
+    <button class="filter-btn">Sports</button>
+    <button class="filter-btn">Horror</button>
+    <button class="filter-btn">New Releases</button>
+  </div>
+  <div class="game-grid">
+
+    <!-- Game 1 -->
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(160deg, #0a0a0a, #1a1a2e, #16213e);">
+        <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs><radialGradient id="gg1" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#cc0000"/><stop offset="100%" stop-color="#0a0a0a"/></radialGradient></defs>
+          <rect width="220" height="280" fill="url(#gg1)"/>
+          <path d="M110,40 L160,120 L140,120 L140,220 L80,220 L80,120 L60,120 Z" fill="#ff4444" opacity="0.9"/>
+          <circle cx="110" cy="130" r="60" fill="none" stroke="#ff0000" stroke-width="1" opacity="0.3"/>
+          <text x="50%" y="255" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="12" font-weight="900" letter-spacing="2">GOD OF WAR</text>
+        </svg>
+        <div class="game-badge badge-ps5">PS5</div>
+        <div class="wishlist-btn">♡</div>
+        <div class="quick-add">+ Add to Cart</div>
+      </div>
+      <div class="game-card-body">
+        <div class="game-meta"><span class="game-platform">PS5</span><span class="meta-dot"></span><span class="game-genre">Action RPG</span></div>
+        <div class="game-title">God of War Ragnarök</div>
+        <div class="game-rating"><span class="stars">★★★★★</span><span class="rating-count">(12.4K)</span></div>
+        <div class="game-price"><span class="price-current">$49.99</span><span class="price-original">$69.99</span><span class="price-save">-29%</span></div>
+      </div>
+    </div>
+
+    <!-- Game 2 -->
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(160deg, #000d1a, #001f3f, #003166);">
+        <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs><radialGradient id="gg2" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#0066cc"/><stop offset="100%" stop-color="#000d1a"/></radialGradient></defs>
+          <rect width="220" height="280" fill="url(#gg2)"/>
+          <ellipse cx="110" cy="100" rx="55" ry="55" fill="none" stroke="#00aaff" stroke-width="2" opacity="0.6"/>
+          <ellipse cx="110" cy="100" rx="35" ry="35" fill="#0088ff" opacity="0.7"/>
+          <line x1="110" y1="20" x2="110" y2="180" stroke="#00ccff" stroke-width="1.5" opacity="0.5"/>
+          <line x1="30" y1="100" x2="190" y2="100" stroke="#00ccff" stroke-width="1.5" opacity="0.5"/>
+          <text x="50%" y="255" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="10" font-weight="700" letter-spacing="1">SPIDER-MAN 2</text>
+        </svg>
+        <div class="game-badge badge-hot">🔥 Hot</div>
+        <div class="wishlist-btn">♡</div>
+        <div class="quick-add">+ Add to Cart</div>
+      </div>
+      <div class="game-card-body">
+        <div class="game-meta"><span class="game-platform">PS5</span><span class="meta-dot"></span><span class="game-genre">Action Adventure</span></div>
+        <div class="game-title">Marvel's Spider-Man 2</div>
+        <div class="game-rating"><span class="stars">★★★★★</span><span class="rating-count">(9.8K)</span></div>
+        <div class="game-price"><span class="price-current">$69.99</span></div>
+      </div>
+    </div>
+
+    <!-- Game 3 -->
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(160deg, #0d1a00, #1a3300, #0a2200);">
+        <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs><radialGradient id="gg3" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#44aa00"/><stop offset="100%" stop-color="#0d1a00"/></radialGradient></defs>
+          <rect width="220" height="280" fill="url(#gg3)"/>
+          <path d="M110,30 Q160,80 160,140 Q160,200 110,230 Q60,200 60,140 Q60,80 110,30Z" fill="#33aa00" opacity="0.6"/>
+          <circle cx="110" cy="130" r="30" fill="#88ff00" opacity="0.8"/>
+          <text x="50%" y="255" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="9" font-weight="700" letter-spacing="1">GHOST OF TSUSHIMA</text>
+        </svg>
+        <div class="game-badge badge-sale">SALE</div>
+        <div class="wishlist-btn">♡</div>
+        <div class="quick-add">+ Add to Cart</div>
+      </div>
+      <div class="game-card-body">
+        <div class="game-meta"><span class="game-platform">PS4/PS5</span><span class="meta-dot"></span><span class="game-genre">Open World</span></div>
+        <div class="game-title">Ghost of Tsushima Director's Cut</div>
+        <div class="game-rating"><span class="stars">★★★★★</span><span class="rating-count">(15.2K)</span></div>
+        <div class="game-price"><span class="price-current">$39.99</span><span class="price-original">$59.99</span><span class="price-save">-33%</span></div>
+      </div>
+    </div>
+
+    <!-- Game 4 -->
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(160deg, #1a0a00, #3d1500, #220a00);">
+        <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs><radialGradient id="gg4" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#ff6600"/><stop offset="100%" stop-color="#1a0a00"/></radialGradient></defs>
+          <rect width="220" height="280" fill="url(#gg4)"/>
+          <rect x="70" y="60" width="80" height="140" rx="8" fill="#ff4400" opacity="0.7"/>
+          <rect x="85" y="75" width="50" height="110" rx="4" fill="#ff7700" opacity="0.6"/>
+          <text x="50%" y="255" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="10" font-weight="700" letter-spacing="2">RETURNAL</text>
+        </svg>
+        <div class="game-badge badge-ps5">PS5</div>
+        <div class="wishlist-btn">♡</div>
+        <div class="quick-add">+ Add to Cart</div>
+      </div>
+      <div class="game-card-body">
+        <div class="game-meta"><span class="game-platform">PS5</span><span class="meta-dot"></span><span class="game-genre">Roguelite</span></div>
+        <div class="game-title">Returnal</div>
+        <div class="game-rating"><span class="stars">★★★★☆</span><span class="rating-count">(7.1K)</span></div>
+        <div class="game-price"><span class="price-current">$34.99</span><span class="price-original">$59.99</span><span class="price-save">-42%</span></div>
+      </div>
+    </div>
+
+    <!-- Game 5 -->
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(160deg, #00101a, #001f35, #000d20);">
+        <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs><radialGradient id="gg5" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#00ddff"/><stop offset="100%" stop-color="#001a2e"/></radialGradient></defs>
+          <rect width="220" height="280" fill="url(#gg5)"/>
+          <polygon points="110,30 150,100 130,100 130,190 90,190 90,100 70,100" fill="#00aaff" opacity="0.9"/>
+          <circle cx="110" cy="80" r="20" fill="#ffffff" opacity="0.3"/>
+          <text x="50%" y="255" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="10" font-weight="700" letter-spacing="1">ASTRO'S PLAYROOM</text>
+        </svg>
+        <div class="game-badge badge-new">New</div>
+        <div class="wishlist-btn">♡</div>
+        <div class="quick-add">+ Add to Cart</div>
+      </div>
+      <div class="game-card-body">
+        <div class="game-meta"><span class="game-platform">PS5</span><span class="meta-dot"></span><span class="game-genre">Platformer</span></div>
+        <div class="game-title">Astro Bot</div>
+        <div class="game-rating"><span class="stars">★★★★★</span><span class="rating-count">(18.6K)</span></div>
+        <div class="game-price"><span class="price-current">$59.99</span></div>
+      </div>
+    </div>
+
+    <!-- Game 6 -->
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(160deg, #1a001a, #330033, #1a0030);">
+        <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs><radialGradient id="gg6" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#9900ff"/><stop offset="100%" stop-color="#1a001a"/></radialGradient></defs>
+          <rect width="220" height="280" fill="url(#gg6)"/>
+          <circle cx="110" cy="110" r="50" fill="none" stroke="#cc44ff" stroke-width="2" opacity="0.7"/>
+          <circle cx="110" cy="110" r="30" fill="#8800cc" opacity="0.9"/>
+          <circle cx="110" cy="110" r="12" fill="#dd66ff" opacity="1"/>
+          <text x="50%" y="255" text-anchor="middle" fill="white" font-family="Orbitron,sans-serif" font-size="10" font-weight="700" letter-spacing="1">DEMON'S SOULS</text>
+        </svg>
+        <div class="game-badge badge-ps5">PS5</div>
+        <div class="wishlist-btn">♡</div>
+        <div class="quick-add">+ Add to Cart</div>
+      </div>
+      <div class="game-card-body">
+        <div class="game-meta"><span class="game-platform">PS5</span><span class="meta-dot"></span><span class="game-genre">Action RPG</span></div>
+        <div class="game-title">Demon's Souls Remake</div>
+        <div class="game-rating"><span class="stars">★★★★☆</span><span class="rating-count">(5.3K)</span></div>
+        <div class="game-price"><span class="price-current">$29.99</span><span class="price-original">$49.99</span><span class="price-save">-40%</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="nav-logo">NEX<span>US</span></span>
+      <p class="footer-desc">Your ultimate destination for PlayStation games. Exclusive deals, instant digital delivery, and a massive library at your fingertips.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">PS5 Games</a></li>
+        <li><a href="#">PS4 Games</a></li>
+        <li><a href="#">Pre-Orders</a></li>
+        <li><a href="#">DLC & Add-Ons</a></li>
+        <li><a href="#">PlayStation Plus</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="#">Sign In</a></li>
+        <li><a href="#">My Library</a></li>
+        <li><a href="#">Wishlist</a></li>
+        <li><a href="#">Order History</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Redemption</a></li>
+        <li><a href="#">Community</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 NEXUS Store. All rights reserved. Not affiliated with Sony Interactive Entertainment.</span>
+    <div class="ps-icons">
+      <span class="ps-icon">PS5</span>
+      <span class="ps-icon">PS4</span>
+      <span class="ps-icon">PSN</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Countdown timer
+  let totalSecs = 8 * 3600 + 34 * 60 + 17;
+  setInterval(() => {
+    if (totalSecs <= 0) return;
+    totalSecs--;
+    const h = Math.floor(totalSecs / 3600);
+    const m = Math.floor((totalSecs % 3600) / 60);
+    const s = totalSecs % 60;
+    document.getElementById('h').textContent = String(h).padStart(2,'0');
+    document.getElementById('m').textContent = String(m).padStart(2,'0');
+    document.getElementById('s').textContent = String(s).padStart(2,'0');
+  }, 1000);
+
+  // Wishlist toggle
+  document.querySelectorAll('.wishlist-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
+      btn.style.color = btn.textContent === '♥' ? '#ff3b5c' : '';
+      btn.style.borderColor = btn.textContent === '♥' ? '#ff3b5c' : '';
+    });
+  });
+</script>
+</body>
+</html>
